@@ -362,44 +362,107 @@ async function downloadVideos(videos) {
     throw new Error('Download-API nicht verfügbar. Bitte Erweiterung unter chrome://extensions neu laden.');
   }
 
+  const downloadable = videos
+    .map((video, index) => ({ video, index }))
+    .filter(({ video }) => video?.src && /^https?:\/\//i.test(video.src));
+
+  if (!downloadable.length) {
+    return { started: 0, skipped: videos.length, errors: [] };
+  }
+
   let started = 0;
-  let skipped = 0;
+  let skipped = videos.length - downloadable.length;
   const errors = [];
   const usedNames = new Set();
+  const isBatch = downloadable.length > 1;
+  let subfolder = '';
 
-  for (let i = 0; i < videos.length; i++) {
-    const video = videos[i];
-    if (!video?.src || !/^https?:\/\//i.test(video.src)) {
-      skipped++;
-      continue;
-    }
+  for (let idx = 0; idx < downloadable.length; idx++) {
+    const { video } = downloadable[idx];
+    const baseName = buildDownloadFilename(video, idx, usedNames);
+    const filename = subfolder ? `${subfolder}/${baseName}` : baseName;
+    const askLocation = isBatch && idx === 0;
 
-    const filename = buildDownloadFilename(video, i, usedNames);
     try {
-      await chrome.downloads.download({
-        url: video.src,
-        filename,
-        conflictAction: 'uniquify',
-        saveAs: false
-      });
+      const downloadId = await startDownloadWithFallback(video.src, filename, askLocation);
       started++;
-    } catch (firstErr) {
-      // Fallback: retry without custom filename in case Chrome rejects the filename
-      try {
-        await chrome.downloads.download({
-          url: video.src,
-          conflictAction: 'uniquify',
-          saveAs: false
-        });
-        started++;
-      } catch (secondErr) {
-        skipped++;
-        errors.push(secondErr?.message || firstErr?.message || 'Download fehlgeschlagen');
+
+      if (askLocation && typeof downloadId === 'number') {
+        const result = await waitForDownloadDestination(downloadId);
+        if (result.canceled) {
+          return { started: 0, skipped: videos.length, canceled: true, errors };
+        }
+        subfolder = extractDownloadsSubfolder(result.filename);
+      }
+    } catch (err) {
+      skipped++;
+      errors.push(err?.message || 'Download fehlgeschlagen');
+      if (askLocation) {
+        return { started, skipped: videos.length - started, errors };
       }
     }
   }
 
   return { started, skipped, errors };
+}
+
+async function startDownloadWithFallback(url, filename, saveAs) {
+  try {
+    return await chrome.downloads.download({
+      url,
+      filename,
+      conflictAction: 'uniquify',
+      saveAs
+    });
+  } catch {
+    return await chrome.downloads.download({
+      url,
+      conflictAction: 'uniquify',
+      saveAs
+    });
+  }
+}
+
+function waitForDownloadDestination(downloadId, timeoutMs = 120000) {
+  return new Promise((resolve) => {
+    const deadline = Date.now() + timeoutMs;
+
+    async function check() {
+      try {
+        const [item] = await chrome.downloads.search({ id: downloadId });
+        if (!item) {
+          resolve({ canceled: false, filename: '' });
+          return;
+        }
+        if (item.state === 'interrupted') {
+          resolve({ canceled: item.error === 'USER_CANCELED', filename: item.filename || '' });
+          return;
+        }
+        if (item.filename) {
+          resolve({ canceled: false, filename: item.filename });
+          return;
+        }
+      } catch {
+        resolve({ canceled: false, filename: '' });
+        return;
+      }
+
+      if (Date.now() >= deadline) {
+        resolve({ canceled: false, filename: '' });
+        return;
+      }
+      setTimeout(check, 200);
+    }
+
+    check();
+  });
+}
+
+function extractDownloadsSubfolder(fullPath) {
+  if (!fullPath) return '';
+  const normalized = fullPath.replace(/\\/g, '/');
+  const match = normalized.match(/\/Downloads\/(.+)\/[^/]+$/i);
+  return match ? match[1] : '';
 }
 
 function buildDownloadFilename(video, index, usedNames) {

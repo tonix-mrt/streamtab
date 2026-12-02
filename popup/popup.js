@@ -96,7 +96,13 @@ async function triggerDownload(videosToDownload) {
     if (!res?.ok) {
       throw new Error(res?.error || 'Download fehlgeschlagen');
     }
-    if (res.started > 0) {
+    if (res.canceled) {
+      statusEl.hidden = false;
+      statusEl.textContent = 'Download abgebrochen.';
+      setTimeout(() => {
+        if (statusEl.textContent === 'Download abgebrochen.') statusEl.hidden = true;
+      }, 2000);
+    } else if (res.started > 0) {
       statusEl.hidden = false;
       statusEl.textContent = `${res.started} Download${res.started === 1 ? '' : 's'} gestartet.`;
       setTimeout(() => {

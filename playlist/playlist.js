@@ -123,7 +123,12 @@ async function triggerDownload(videosToDownload) {
     if (!res?.ok) {
       throw new Error(res?.error || 'Download fehlgeschlagen');
     }
-    if (res.started > 0) {
+    if (res.canceled) {
+      listCountEl.textContent = 'Download abgebrochen';
+      setTimeout(() => {
+        listCountEl.textContent = `${videos.length} ${videos.length === 1 ? 'Video' : 'Videos'} gefunden`;
+      }, 2000);
+    } else if (res.started > 0) {
       listCountEl.textContent = `${res.started} Download${res.started === 1 ? '' : 's'} gestartet`;
       setTimeout(() => {
         listCountEl.textContent = `${videos.length} ${videos.length === 1 ? 'Video' : 'Videos'} gefunden`;
