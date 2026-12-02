@@ -152,7 +152,7 @@ function renderVideos(videos) {
 
     if (isDirect) {
       const dlBtn = document.createElement('button');
-      dlBtn.className = 'btn btn-secondary';
+      dlBtn.className = 'btn btn-download';
       dlBtn.textContent = '⬇';
       dlBtn.title = 'Video direkt herunterladen';
       dlBtn.addEventListener('click', () => triggerDownload([video]));

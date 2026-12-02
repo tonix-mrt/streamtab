@@ -222,6 +222,20 @@ h1 {
   background: #2a3040;
 }
 
+.btn-download {
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  font-weight: 700;
+  min-width: 34px;
+}
+
+.btn-download:hover {
+  background: rgba(16, 185, 129, 0.28);
+  color: #6ee7b7;
+  border-color: #34d399;
+}
+
 .bulk-bar {
   display: flex;
   align-items: center;

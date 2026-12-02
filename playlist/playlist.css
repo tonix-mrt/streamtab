@@ -271,8 +271,19 @@ video {
 
 .item-dl-btn {
   flex-shrink: 0;
-  padding: 4px 7px;
-  font-size: 11px;
+  padding: 6px 9px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  background: rgba(16, 185, 129, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+
+.item-dl-btn:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.28);
+  color: #6ee7b7;
+  border-color: #34d399;
 }
 
 .sidebar-bulk {
