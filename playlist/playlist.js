@@ -115,10 +115,29 @@ function updateBulkUI() {
 
 async function triggerDownload(videosToDownload) {
   if (!videosToDownload.length) return;
-  await chrome.runtime.sendMessage({
-    type: 'DOWNLOAD_VIDEOS',
-    videos: videosToDownload
-  });
+  try {
+    const res = await chrome.runtime.sendMessage({
+      type: 'DOWNLOAD_VIDEOS',
+      videos: videosToDownload
+    });
+    if (!res?.ok) {
+      throw new Error(res?.error || 'Download fehlgeschlagen');
+    }
+    if (res.started > 0) {
+      listCountEl.textContent = `${res.started} Download${res.started === 1 ? '' : 's'} gestartet`;
+      setTimeout(() => {
+        listCountEl.textContent = `${videos.length} ${videos.length === 1 ? 'Video' : 'Videos'} gefunden`;
+      }, 2500);
+    } else {
+      showOverlay('Download fehlgeschlagen', res.errors?.[0] || 'Kein direkter Download möglich.', [
+        { label: 'OK', primary: true, onClick: hideOverlay }
+      ]);
+    }
+  } catch (err) {
+    showOverlay('Download-Fehler', err.message, [
+      { label: 'OK', primary: true, onClick: hideOverlay }
+    ]);
+  }
 }
 
 function renderPlaylist() {

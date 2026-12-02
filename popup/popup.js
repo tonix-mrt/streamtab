@@ -88,10 +88,28 @@ function updateBulkUI() {
 
 async function triggerDownload(videosToDownload) {
   if (!videosToDownload.length) return;
-  await chrome.runtime.sendMessage({
-    type: 'DOWNLOAD_VIDEOS',
-    videos: videosToDownload
-  });
+  try {
+    const res = await chrome.runtime.sendMessage({
+      type: 'DOWNLOAD_VIDEOS',
+      videos: videosToDownload
+    });
+    if (!res?.ok) {
+      throw new Error(res?.error || 'Download fehlgeschlagen');
+    }
+    if (res.started > 0) {
+      statusEl.hidden = false;
+      statusEl.textContent = `${res.started} Download${res.started === 1 ? '' : 's'} gestartet.`;
+      setTimeout(() => {
+        if (statusEl.textContent.includes('Download')) statusEl.hidden = true;
+      }, 2500);
+    } else {
+      statusEl.hidden = false;
+      statusEl.textContent = res.errors?.[0] || 'Kein direkter Download möglich (z. B. Blob-Stream).';
+    }
+  } catch (err) {
+    statusEl.hidden = false;
+    statusEl.textContent = `Download-Fehler: ${err.message}`;
+  }
 }
 
 function renderVideos(videos) {

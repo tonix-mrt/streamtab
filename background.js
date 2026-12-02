@@ -358,8 +358,13 @@ async function openVideoPlayerTab(video, sourceTab, forceMode) {
 }
 
 async function downloadVideos(videos) {
+  if (!chrome.downloads?.download) {
+    throw new Error('Download-API nicht verfügbar. Bitte Erweiterung unter chrome://extensions neu laden.');
+  }
+
   let started = 0;
   let skipped = 0;
+  const errors = [];
   const usedNames = new Set();
 
   for (let i = 0; i < videos.length; i++) {
@@ -378,12 +383,23 @@ async function downloadVideos(videos) {
         saveAs: false
       });
       started++;
-    } catch {
-      skipped++;
+    } catch (firstErr) {
+      // Fallback: retry without custom filename in case Chrome rejects the filename
+      try {
+        await chrome.downloads.download({
+          url: video.src,
+          conflictAction: 'uniquify',
+          saveAs: false
+        });
+        started++;
+      } catch (secondErr) {
+        skipped++;
+        errors.push(secondErr?.message || firstErr?.message || 'Download fehlgeschlagen');
+      }
     }
   }
 
-  return { started, skipped };
+  return { started, skipped, errors };
 }
 
 function buildDownloadFilename(video, index, usedNames) {
@@ -398,9 +414,11 @@ function buildDownloadFilename(video, index, usedNames) {
 
   const rawTitle = (video.title || video.frameHost || `video-${index + 1}`)
     .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
+    .replace(/\.{2,}/g, '.')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 80) || `video-${index + 1}`;
+    .slice(0, 80)
+    .replace(/^[.\s]+|[.\s]+$/g, '') || `video-${index + 1}`;
 
   let candidate = `${rawTitle}${ext}`;
   let counter = 2;
