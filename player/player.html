@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamTab Player</title>
+  <link rel="stylesheet" href="player.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <header id="topbar" class="topbar">
+      <div class="info">
+        <span id="modeBadge" class="badge">Stream</span>
+        <span id="videoTitle" class="title">Video</span>
+      </div>
+      <div class="controls">
+        <button id="remoteControlsGroup" class="remote-group" hidden>
+          <span id="remoteBackBtn" class="btn-chip" role="button" tabindex="0" title="10s zurück">−10s</span>
+          <span id="remoteToggleBtn" class="btn-chip" role="button" tabindex="0" title="Play / Pause">⏯</span>
+          <span id="remoteFwdBtn" class="btn-chip" role="button" tabindex="0" title="10s vor">+10s</span>
+        </button>
+        <button id="muteSourceBtn" class="btn" title="Quell-Tab stummschalten / Ton an">Quell-Tab Ton</button>
+        <button id="sourceTabBtn" class="btn" title="Zum Quell-Tab wechseln">Quell-Tab</button>
+        <button id="rawUrlBtn" class="btn" hidden title="Rohe Video-URL direkt öffnen">Rohe URL</button>
+        <button id="pipBtn" class="btn" title="Bild-in-Bild">PiP</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <video id="video" controls autoplay playsinline></video>
+
+      <div id="overlay" class="overlay" hidden>
+        <div class="overlay-card">
+          <h2 id="overlayTitle">Verbinde Stream…</h2>
+          <p id="overlayMessage"></p>
+          <div id="overlayActions" class="overlay-actions"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="player.js"></script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamTab – Playlist</title>
+  <link rel="stylesheet" href="playlist.css" />
+</head>
+<body>
+  <div class="layout">
+    <section class="player-pane">
+      <header class="toolbar">
+        <div class="toolbar-left">
+          <span id="modeBadge" class="badge">Direkt</span>
+          <span id="counter" class="counter">0 / 0</span>
+          <h1 id="currentTitle" class="current-title">Lade Videos…</h1>
+        </div>
+        <div class="toolbar-actions">
+          <button id="prevBtn" class="btn" title="Vorheriges Video">⏮</button>
+          <button id="nextBtn" class="btn" title="Nächstes Video">⏭</button>
+          <label class="toggle-label" title="Nächstes Video automatisch abspielen">
+            <input type="checkbox" id="autoNextToggle" checked />
+            <span>Auto-Weiter</span>
+          </label>
+          <button id="downloadCurrentBtn" class="btn" hidden title="Aktuelles Video herunterladen">⬇ Download</button>
+          <button id="rawUrlBtn" class="btn" hidden title="Rohe Stream-URL im neuen Tab öffnen">Rohe URL</button>
+          <button id="pipBtn" class="btn" title="Bild-in-Bild">PiP</button>
+          <button id="sourceTabBtn" class="btn" title="Zum Quell-Tab wechseln">Quell-Tab</button>
+        </div>
+      </header>
+
+      <div class="stage">
+        <video id="video" controls playsinline></video>
+        <div id="overlay" class="overlay" hidden>
+          <div class="overlay-card">
+            <h2 id="overlayTitle">Verbinde…</h2>
+            <p id="overlayMessage"></p>
+            <div id="overlayActions" class="overlay-actions"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div>
+          <h2>Videoliste</h2>
+          <p id="listCount" class="list-count">0 Videos gefunden</p>
+        </div>
+        <button id="refreshBtn" class="btn" title="Videoliste vom Quell-Tab neu laden">↻</button>
+      </div>
+      <div id="bulkBar" class="sidebar-bulk" hidden>
+        <label class="select-all-label">
+          <input type="checkbox" id="selectAllCheckbox" />
+          <span>Alle</span>
+        </label>
+        <div class="bulk-actions">
+          <button id="downloadSelectedBtn" class="btn btn-sm" disabled>Auswahl (0) ⬇</button>
+          <button id="downloadAllBtn" class="btn btn-primary btn-sm">Alle laden ⬇</button>
+        </div>
+      </div>
+      <ul id="playlist" class="playlist"></ul>
+    </aside>
+  </div>
+
+  <script src="playlist.js"></script>
+</body>
+</html>

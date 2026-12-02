@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "StreamTab",
+  "version": "1.3",
+  "description": "Spielt eingebettete Videos als rohen Videostream in einem eigenständigen Tab ab – ähnlich wie Bild-in-Bild.",
+  "incognito": "split",
+  "permissions": [
+    "scripting",
+    "tabs",
+    "contextMenus",
+    "storage",
+    "webNavigation",
+    "webRequest",
+    "downloads"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/bridge.js"],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Eingebettete Videos im Tab öffnen",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

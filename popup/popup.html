@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StreamTab</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="../icons/icon-48.png" alt="StreamTab" class="logo" />
+      <div>
+        <h1>StreamTab</h1>
+        <p class="subtitle">Roher Videostream im eigenen Tab</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="openListTabBtn" class="btn-header" hidden title="Videoliste in einem neuen Tab öffnen und abspielen">
+        Playlist-Tab
+      </button>
+      <button id="rescanBtn" class="icon-btn" title="Erneut scannen" aria-label="Erneut scannen">
+        ↻
+      </button>
+    </div>
+  </header>
+
+  <main id="content" class="content">
+    <div id="status" class="status">Suche nach Videos auf dieser Seite…</div>
+    <div id="bulkBar" class="bulk-bar" hidden>
+      <label class="select-all-label">
+        <input type="checkbox" id="selectAllCheckbox" />
+        <span>Alle</span>
+      </label>
+      <div class="bulk-actions">
+        <button id="downloadSelectedBtn" class="btn btn-secondary btn-sm" disabled>Auswahl (0) ⬇</button>
+        <button id="downloadAllBtn" class="btn btn-primary btn-sm">Alle laden ⬇</button>
+      </div>
+    </div>
+    <ul id="videoList" class="video-list" hidden></ul>
+    <div id="emptyState" class="empty-state" hidden>
+      <p class="empty-title">Keine Videos gefunden</p>
+      <p class="empty-hint">
+        Starte das Video auf der Seite kurz oder lade die Seite neu, falls es dynamisch nachgeladen wird.
+      </p>
+    </div>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
